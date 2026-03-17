@@ -14,8 +14,8 @@ import (
 // ChatHandler handles chat completion HTTP requests.
 // Flow: authenticate user → resolve model to provider → get user's API key for that provider → call provider → return response.
 type ChatHandler struct {
-	resolver   providers.ModelResolver
-	keyStore   keys.UserKeyStore
+	resolver        providers.ModelResolver
+	keyStore        keys.UserKeyStore
 	providerFactory *providers.ProviderFactory
 }
 
@@ -23,7 +23,7 @@ type ChatHandler struct {
 func NewChatHandler(resolver providers.ModelResolver, keyStore keys.UserKeyStore, providerFactory *providers.ProviderFactory) *ChatHandler {
 	return &ChatHandler{
 		resolver:        resolver,
-		keyStore:       keyStore,
+		keyStore:        keyStore,
 		providerFactory: providerFactory,
 	}
 }
@@ -68,7 +68,7 @@ func (h *ChatHandler) PostChatCompletions(c *gin.Context) {
 	ctx := c.Request.Context()
 
 	// 3. Get user's API key for this provider (later: from DB after user uploads keys).
-	apiKey, err := h.keyStore.GetAPIKey(ctx, userIDStr, providerName)
+	apiKey, err := h.keyStore.GetAPIKey(c)
 	if err != nil {
 		var notFound keys.ErrKeyNotFound
 		if errors.As(err, &notFound) {

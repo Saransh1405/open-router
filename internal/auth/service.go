@@ -51,7 +51,7 @@ func (s *Service) Login(ctx context.Context, email, password string) (token stri
 	if err != nil || u == nil {
 		return "", time.Time{}, ErrInvalidCreds
 	}
-	if err := bcrypt.CompareHashAndPassword([]byte(u.PasswordHash), []byte(password)); err != nil {
+	if err = bcrypt.CompareHashAndPassword([]byte(u.PasswordHash), []byte(password)); err != nil {
 		return "", time.Time{}, ErrInvalidCreds
 	}
 	expiresAt = time.Now().Add(s.jwtExpiry)

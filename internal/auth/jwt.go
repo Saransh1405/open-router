@@ -28,7 +28,7 @@ func IssueToken(secret string, expiry time.Duration, userID, email string) (stri
 }
 
 func ValidateToken(secret string, tokenString string) (userID string, email string, err error) {
-	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(t *jwt.Token) (interface{}, error) {
+	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(t *jwt.Token) (any, error) {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method: %v", t.Header["alg"])
 		}

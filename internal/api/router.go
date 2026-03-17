@@ -13,6 +13,7 @@ type RouterDeps struct {
 	KeyStore        keys.UserKeyStore
 	ProviderFactory *providers.ProviderFactory
 	AuthHandler     *AuthHandler
+	KeyHandler      *KeyHandler
 	JWTSecret       string
 }
 
@@ -29,6 +30,10 @@ func NewRouter(deps RouterDeps) *gin.Engine {
 	protected.Use(auth.AuthMiddleware(deps.JWTSecret))
 	chatHandler := NewChatHandler(deps.Resolver, deps.KeyStore, deps.ProviderFactory)
 	protected.POST("/chat/completions", chatHandler.PostChatCompletions)
+	protected.POST("/keys", deps.KeyHandler.Create)
+	protected.GET("/keys", deps.KeyHandler.GetApiKey)
+	protected.GET("/keys", deps.KeyHandler.ListKeys)
+	protected.GET("/keys", deps.KeyHandler.DeleteKey)
 
 	return router
 }

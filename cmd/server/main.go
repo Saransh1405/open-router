@@ -47,16 +47,18 @@ func main() {
 	userRepo := user.NewRepository(db.DB)
 	authService := auth.NewService(userRepo, cfg.JWT.Secret, cfg.JWT.Expiry)
 	authHandler := api.NewAuthHandler(authService)
+	keyStore := keys.NewUserKeyStore(db.DB)
+	keyHandler := api.NewKeyHandler(keyStore)
 
-	resolver := providers.NewStaticResolver()
-	keyStore := keys.NewStubStore(cfg.OpenAIAPIKey)
+	resolver := providers.NewPostgresResolver(db.DB)
 	providerFactory := providers.NewProviderFactory()
 
 	router := api.NewRouter(api.RouterDeps{
 		Resolver:        resolver,
-		KeyStore:        keyStore,
+		KeyStore:        *keyStore,
 		ProviderFactory: providerFactory,
 		AuthHandler:     authHandler,
+		KeyHandler:      keyHandler,
 		JWTSecret:       cfg.JWT.Secret,
 	})
 
